@@ -109,7 +109,9 @@ func drawRideMapTheme(
     let h = ctx.screen.height
     let portrait = w < h
     let scale = dMin(dMin(w, h) / 480.0, dMax(w, h) / 848.0)
-    let accent = rgba(0.0, 127.0, 78.0)
+    let routeBlue = rgba(32.0, 104.0, 224.0)
+    let guideGreen = rgba(0.0, 99.0, 71.0)
+    let turnAmber = rgba(175.0, 86.0, 0.0)
     let ink = rgba(21.0, 37.0, 30.0)
     let muted = rgba(65.0, 86.0, 73.0)
     let surface = rgba(255.0, 255.0, 255.0, 0.98)
@@ -181,13 +183,15 @@ func drawRideMapTheme(
     }
 
     if guiding || nav.status == NavigationStatus.arrived {
-        drawRideMapRoute(canvas: canvas, points: nav.passedPoints, x: riderX, y: riderY, mapScale: mapScale, width: 4.0 * scale, color: rgba(146.0, 154.0, 160.0), showDirection: false)
-        drawRideMapRoute(canvas: canvas, points: nav.upcomingPoints, x: riderX, y: riderY, mapScale: mapScale, width: 7.0 * scale, color: accent, showDirection: true)
+        drawRideMapRoute(canvas: canvas, points: nav.passedPoints, x: riderX, y: riderY, mapScale: mapScale, width: 4.0 * scale, color: rgba(129.0, 141.0, 151.0), showDirection: false)
+        drawRideMapRoute(canvas: canvas, points: nav.upcomingPoints, x: riderX, y: riderY, mapScale: mapScale, width: 9.0 * scale, color: routeBlue, showDirection: true)
         if nav.hasNextTurnPoint && guiding {
             let tx = riderX + nav.nextTurnX * mapScale
             let ty = riderY + nav.nextTurnY * mapScale
-            canvas.fillCircle(cx: tx, cy: ty, radius: 6.0 * scale, color: accent)
-            canvas.fillCircle(cx: tx, cy: ty, radius: 3.2 * scale, color: surface)
+            // 白边和空心圆让转向点在蓝色路线、深浅底图上都能辨认。
+            canvas.fillCircle(cx: tx, cy: ty, radius: 9.0 * scale, color: surface)
+            canvas.fillCircle(cx: tx, cy: ty, radius: 7.5 * scale, color: turnAmber)
+            canvas.fillCircle(cx: tx, cy: ty, radius: 3.5 * scale, color: surface)
             if nav.nextRoadName != "" && nav.nextRoadName != nav.destinationName {
                 let road = truncateLabel(nav.nextRoadName, 10)
                 let half = (toDouble(strLen(road)) * 9.0 + 4.0) * scale
@@ -222,8 +226,8 @@ func drawRideMapTheme(
     arrow.lineTo(riderX - dx * 3.0 * scale, riderY - dy * 3.0 * scale)
     arrow.lineTo(riderX + (-dx * 7.0 + dy * 7.0) * scale, riderY + (-dy * 7.0 - dx * 7.0) * scale)
     arrow.close()
-    let riderBlue = rgba(24.0, 105.0, 222.0)
-    canvas.strokePath(path: arrow, color: surface, lineWidth: 5.0 * scale, cap: DashLineCap.round, join: DashLineJoin.round)
+    let riderBlue = rgba(12.0, 54.0, 117.0)
+    canvas.strokePath(path: arrow, color: surface, lineWidth: 6.0 * scale, cap: DashLineCap.round, join: DashLineJoin.round)
     canvas.fillPath(path: arrow, color: riderBlue)
 
     // 仪表层避开原车状态栏与弹窗，地图则铺满整块屏幕。
@@ -253,15 +257,14 @@ func drawRideMapTheme(
         }
         let guide = DashRect(x: guideX, y: work.minY + pad, width: guideW, height: (landmarks == "" ? 68.0 : 91.0) * scale)
         let white = rgba(255.0, 255.0, 255.0)
-        let green = rgba(0.0, 98.0, 68.0)
-        canvas.drawSolidCard(rect: guide, fill: surface, stroke: edge, radius: 13.0 * scale)
+        canvas.drawSolidCard(rect: guide, fill: guiding ? guideGreen : surface, stroke: guiding ? guideGreen : edge, radius: 13.0 * scale)
         var primary = "正在规划路线"
         var secondary = nav.destinationName
         var textX = guide.minX + 16.0 * scale
         if guiding {
             let badge = DashRect(x: guide.minX + 9.0 * scale, y: guide.minY + 10.0 * scale, width: 48.0 * scale, height: 48.0 * scale)
-            canvas.drawPill(rect: badge, fill: green, stroke: green, radius: 10.0 * scale)
-            drawNavTurnGlyph(canvas: canvas, cx: badge.midX, cy: badge.midY, scale: 1.4 * scale, maneuver: nav.maneuver, color: white)
+            canvas.drawPill(rect: badge, fill: white, stroke: white, radius: 10.0 * scale)
+            drawNavTurnGlyph(canvas: canvas, cx: badge.midX, cy: badge.midY, scale: 1.4 * scale, maneuver: nav.maneuver, color: guideGreen)
             textX = badge.maxX + 12.0 * scale
             primary = navFormatLargeTurnDist(dMax(0.0, nav.nextTurnDistanceMeters))
             let action = navManeuverActionLabel(nav.maneuver)
@@ -275,10 +278,10 @@ func drawRideMapTheme(
             secondary = nav.instructionText
         }
         let room = floorInt((guide.maxX - textX - pad) / (16.0 * scale))
-        canvas.drawText(text: primary, x: textX, y: guide.minY + (secondary == "" ? 34.0 : 23.0) * scale, size: 26.0 * scale, weight: DashFontWeight.heavy, color: ink, align: DashTextAlign.left)
-        canvas.drawText(text: truncateLabel(secondary, iMax(1, room)), x: textX, y: guide.minY + 49.0 * scale, size: 16.0 * scale, weight: DashFontWeight.semibold, color: muted, align: DashTextAlign.left)
+        canvas.drawText(text: primary, x: textX, y: guide.minY + (secondary == "" ? 34.0 : 23.0) * scale, size: 26.0 * scale, weight: DashFontWeight.heavy, color: guiding ? white : ink, align: DashTextAlign.left)
+        canvas.drawText(text: truncateLabel(secondary, iMax(1, room)), x: textX, y: guide.minY + 49.0 * scale, size: 16.0 * scale, weight: DashFontWeight.semibold, color: guiding ? white : muted, align: DashTextAlign.left)
         if landmarks != "" {
-            canvas.drawText(text: "指引提及  " + landmarks, x: textX, y: guide.minY + 74.0 * scale, size: 14.0 * scale, weight: DashFontWeight.semibold, color: green, align: DashTextAlign.left)
+            canvas.drawText(text: "指引提及  " + landmarks, x: textX, y: guide.minY + 74.0 * scale, size: 14.0 * scale, weight: DashFontWeight.semibold, color: white, align: DashTextAlign.left)
         }
     }
 
