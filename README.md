@@ -8,7 +8,15 @@
 
 导航指引或下一条路名中出现「红绿灯」「信号灯」或「地铁」时，转向卡会列出相应地标。独立的设施点位和实时灯色需要 App 提供坐标或信号数据；当前主题只能显示原底图标注与指引信息。
 
-在安卓手机上手动看大字或路名，可在系统「设置 → 无障碍 → 放大功能」开启快捷方式。在仪表中启用放大后，双指张合调整整屏倍率，再次使用快捷方式退出。主题本身使用 App 提供的固定层级底图。[安卓放大功能说明](https://support.google.com/accessibility/android/answer/6006949?hl=zh-Hans)
+## 安卓手机切换远近
+
+1. 将原主题更新到 1.2.1，它在列表中显示为「全屏骑行地图 · 远景」。首次使用可通过仓库根地址导入。[远景导入地址](https://github.com/1101445525/ride-map-theme)
+2. 在「主题 → 主题市场 / 导入 → Git / ZIP」额外导入一次近景。[近景导入地址](https://github.com/1101445525/ride-map-theme/tree/main/near)
+3. 进入手机全屏仪表，轻点屏幕，在底部主题栏点「远景」或「近景」。近景会把同一底图和路线放大到远景的 1.55 倍，两个档位都保留路口自动放大。车速和转向文字保持原大小。
+
+## 提示「暂未获取到当前位置」
+
+安卓 NinebotDash v1.7.0 从系统 GPS 取得起点后才会规划路线。开启手机的「位置信息」，在「设置 → 应用 → NinebotDash → 权限 → 位置信息」选择「仅在使用时允许」，并开启「使用精确位置」。到室外开阔处打开手机全屏仪表，看到「GPS 已定位」后再规划路线。如果显示「GPS 信号弱」，App 仍在等待符合精度要求的坐标；「GPS 已定位 · 等待底图」说明手机已取得定位，地图仍在加载。[安卓定位源码](https://github.com/zyfzsi/NinebotDash/blob/v1.7.0/AndroidApp/app/src/main/java/com/zyfzsi/ninebotdash/sensor/AndroidLocationMotionProvider.kt#L496)
 
 ## 导入
 
@@ -29,6 +37,7 @@
 
 - `RideMapTheme.swift` 绘制全屏街道底图、路线、定位箭头和仪表层。
 - `theme.json` 声明入口和全屏导航能力。
+- 修改远景源码或补丁版本号后，运行 `python tools/sync_near.py` 同步 `near/` 的可导入文件。
 - `web-demo/` 是独立网页演示，打开其中的 `index.html` 可播放杭州西湖示例路线。
 
 主题基于 NinebotDash 的 DashCanvas 和高德导航数据接口，地图锚点的实现参考了原项目的全屏地图主题。 [原主题源码](https://github.com/zyfzsi/NinebotDash/blob/v1.7.0/Sources/NinebotDashCore/Themes/PureMapTheme.swift) · [Git 主题导入规范](https://github.com/zyfzsi/NinebotDash/blob/v1.7.0/docs/HOT_THEME_REPO_SPEC.md)

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "ride_map",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minAppVersion": "1.7.0",
-  "name": "全屏骑行地图",
+  "name": "全屏骑行地图 · 远景",
   "shortTag": "MAP",
   "subtitle": "全屏街道地图、路口指引与行程摘要",
   "description": "按屏幕与航向适配高德街道底图，突出下一路口、道路名称、行进方向、剩余距离与预计用时。",

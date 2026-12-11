@@ -5,7 +5,7 @@
 
 // @ninebot-theme
 // id: ride_map
-// name: 全屏骑行地图
+// name: 全屏骑行地图 · 远景
 // shortTag: MAP
 // subtitle: 全屏街道地图、路口指引与行程摘要
 // entry: drawRideMapTheme
@@ -128,9 +128,11 @@ func drawRideMapTheme(
         let near = dClamp((140.0 - nav.nextTurnDistanceMeters) / 105.0, 0.0, 1.0)
         turnZoom += 0.30 * smoothstep(near)
     }
-    var mapScale = scale * turnZoom
+    // 安卓的全屏主题切换栏选择远近档位。只缩放地图投影，保持指引和车速字号。
+    let viewZoom = 1.0 * turnZoom
+    var mapScale = scale * viewZoom
     if nav.hasMapBackdrop {
-        mapScale = dMax(scale, rideMapCoverScale(w: w, h: h, x: riderX, y: riderY, heading: mapHeading, nav: nav)) * turnZoom
+        mapScale = dMax(scale, rideMapCoverScale(w: w, h: h, x: riderX, y: riderY, heading: mapHeading, nav: nav)) * viewZoom
         let tileSize = dMax(256.0, nav.mapBackdropTilePx)
         let size = tileSize * dMax(0.35, nav.mapBackdropScale) * mapScale
         canvas.drawImage(
@@ -247,6 +249,15 @@ func drawRideMapTheme(
     }
     if !nav.hasMapBackdrop {
         detail = "等待街道底图"
+    }
+    if !snapshot.isSimulated && !nav.isDemoRoute {
+        if !snapshot.hasGPSFix {
+            detail = snapshot.gpsAccuracyMeters > 65.0 ? "GPS 信号弱 · 请到开阔处" : "等待 GPS 定位"
+        } else if !nav.hasMapBackdrop {
+            detail = "GPS 已定位 · 等待底图"
+        } else if nav.status == NavigationStatus.idle {
+            detail = "GPS 已定位 · " + detail
+        }
     }
     canvas.drawText(text: total, x: labelX, y: trip.minY + 23.0 * scale, size: 21.0 * scale, weight: DashFontWeight.bold, color: ink, align: DashTextAlign.left)
     canvas.drawText(text: detail, x: labelX, y: trip.minY + 48.0 * scale, size: 15.0 * scale, weight: DashFontWeight.semibold, color: muted, align: DashTextAlign.left)
