@@ -125,13 +125,14 @@ func drawRideMapTheme(
     canvas.fillRect(rect: DashRect(x: 0.0, y: 0.0, width: w, height: h), color: rgba(233.0, 239.0, 228.0))
     let mapHeading = nav.isNorthUp ? 0.0 : nav.mapHeadingDeg
     let guiding = nav.status == NavigationStatus.navigating
-    // 直接根据本段剩余距离取倍率，导航暂停、重算或切换路段时沿用新状态。
-    var turnZoom = 1.0
-    if guiding && nav.hasNextTurnPoint && nav.nextTurnDistanceMeters >= 0.0 {
-        let near = dClamp((140.0 - nav.nextTurnDistanceMeters) / 105.0, 0.0, 1.0)
-        turnZoom += 0.10 * smoothstep(near)
+    // 每帧使用当前转向。通过路口后跟随下一段距离，连续转弯时无需先退回远景。
+    var approach = 0.0
+    let turning = nav.maneuver != NavigationManeuver.straight && nav.maneuver != NavigationManeuver.arrive && nav.maneuver != NavigationManeuver.unknown
+    if guiding && turning && nav.hasNextTurnPoint && nav.nextTurnDistanceMeters >= 0.0 {
+        approach = smoothstep(dClamp((110.0 - nav.nextTurnDistanceMeters) / 85.0, 0.0, 1.0))
     }
-    // 安卓的全屏主题切换栏选择远近档位。只缩放地图投影，保持指引和车速字号。
+    let turnZoom = 1.0 + 0.28 * approach
+    // 自动放大相对于用户选择的档位计算。
     let presetZoom = 1.2
     var mapScale = scale * turnZoom * presetZoom
     if nav.hasMapBackdrop {
@@ -158,8 +159,7 @@ func drawRideMapTheme(
             riderY += offsetY * move
             fit = rideMapCoverScale(w: w, h: h, x: riderX, y: riderY, heading: mapHeading, nav: nav)
         }
-        // 横屏已因覆盖范围而放大时，路口倍率只补足目标比例，避免再乘一次。
-        mapScale = (portrait ? dMax(base, fit) * turnZoom : dMax(base * turnZoom, fit)) * presetZoom
+        mapScale = dMax(base, fit) * presetZoom
         // 北向上时，接近一比一且瓦片够大，就将底图按原像素对齐，避免对细字再次插值。
         if !portrait && mapHeading == 0.0 && fit * tileScale < 1.0 && dAbs(mapScale * tileScale - 1.0) < 0.05 {
             let left = riderX - tileSize * 0.5 - nav.mapBackdropOffsetX
@@ -172,6 +172,8 @@ func drawRideMapTheme(
                 mapScale = 1.0 / tileScale
             }
         }
+        // 先确定能覆盖屏幕的常规视野，再放大路口；横屏铺满所需的倍率不会吞掉这次变化。
+        mapScale *= turnZoom
         let size = tileSize * tileScale * mapScale
         canvas.drawImage(
             name: "__nav_map_backdrop",
@@ -194,13 +196,14 @@ func drawRideMapTheme(
             canvas.fillCircle(cx: tx, cy: ty, radius: 3.5 * scale, color: surface)
             if nav.nextRoadName != "" && nav.nextRoadName != nav.destinationName {
                 let road = truncateLabel(nav.nextRoadName, 10)
-                let half = (toDouble(strLen(road)) * 9.0 + 4.0) * scale
+                let roadSize = (18.0 + 5.0 * approach) * scale
+                let half = (toDouble(strLen(road)) * roadSize + 8.0 * scale) * 0.5
                 // 给转向点旁的道路名使用原生文字描边，避开仪表卡、车标和屏幕边缘。
-                let labelY = ty - 17.0 * scale
-                if tx - half > work.minX && tx + half < work.maxX && labelY > work.minY + 116.0 * scale && labelY < work.maxY - 80.0 * scale && (dAbs(tx - riderX) > half + 15.0 * scale || dAbs(labelY - riderY) > 24.0 * scale) {
+                let labelY = ty - (17.0 + 4.0 * approach) * scale
+                if tx - half > work.minX && tx + half < work.maxX && labelY > work.minY + (116.0 + 14.0 * approach) * scale && labelY < work.maxY - 80.0 * scale && (dAbs(tx - riderX) > half + 15.0 * scale || dAbs(labelY - riderY) > 24.0 * scale) {
                     canvas.save()
                     canvas.clipOutKeepouts()
-                    canvas.drawText(text: road, x: tx, y: labelY, size: 18.0 * scale, weight: DashFontWeight.bold, color: ink, align: DashTextAlign.center, strokeColor: surface, strokeWidthPercent: -16.0)
+                    canvas.drawText(text: road, x: tx, y: labelY, size: roadSize, weight: DashFontWeight.bold, color: ink, align: DashTextAlign.center, strokeColor: surface, strokeWidthPercent: -16.0)
                     canvas.restore()
                 }
             }
@@ -240,7 +243,7 @@ func drawRideMapTheme(
     canvas.drawSolidCard(rect: speed, fill: surface, stroke: edge, radius: 13.0 * scale)
     canvas.drawText(text: dashboardSpeedText(snapshot), x: speed.midX, y: speed.minY + 24.0 * scale, size: 34.0 * scale, weight: DashFontWeight.heavy, color: ink, align: DashTextAlign.center, monoDigits: true)
     canvas.drawText(text: "km/h", x: speed.midX, y: speed.minY + 49.0 * scale, size: 13.0 * scale, weight: DashFontWeight.semibold, color: muted, align: DashTextAlign.center)
-    let guideW = dMin(work.maxX - speed.maxX - 2.0 * pad, 278.0 * scale)
+    let guideW = dMin(work.maxX - speed.maxX - 2.0 * pad, (278.0 + 44.0 * approach) * scale)
     let guideX = mirror ? work.maxX - pad - guideW : speed.maxX + pad
     let hasGuide = nav.status != NavigationStatus.idle
     if hasGuide {
@@ -255,20 +258,28 @@ func drawRideMapTheme(
                 landmarks = landmarks == "" ? "地铁" : landmarks + " · 地铁"
             }
         }
-        let guide = DashRect(x: guideX, y: work.minY + pad, width: guideW, height: (landmarks == "" ? 68.0 : 91.0) * scale)
+        let guide = DashRect(x: guideX, y: work.minY + pad, width: guideW, height: ((landmarks == "" ? 68.0 : 91.0) + 14.0 * approach) * scale)
         let white = rgba(255.0, 255.0, 255.0)
         canvas.drawSolidCard(rect: guide, fill: guiding ? guideGreen : surface, stroke: guiding ? guideGreen : edge, radius: 13.0 * scale)
         var primary = "正在规划路线"
         var secondary = nav.destinationName
         var textX = guide.minX + 16.0 * scale
         if guiding {
-            let badge = DashRect(x: guide.minX + 9.0 * scale, y: guide.minY + 10.0 * scale, width: 48.0 * scale, height: 48.0 * scale)
+            let badgeSize = (48.0 + 14.0 * approach) * scale
+            let badge = DashRect(x: guide.minX + 9.0 * scale, y: guide.minY + 10.0 * scale, width: badgeSize, height: badgeSize)
             canvas.drawPill(rect: badge, fill: white, stroke: white, radius: 10.0 * scale)
-            drawNavTurnGlyph(canvas: canvas, cx: badge.midX, cy: badge.midY, scale: 1.4 * scale, maneuver: nav.maneuver, color: guideGreen)
+            drawNavTurnGlyph(canvas: canvas, cx: badge.midX, cy: badge.midY, scale: (1.4 + 0.5 * approach) * scale, maneuver: nav.maneuver, color: guideGreen)
             textX = badge.maxX + 12.0 * scale
             primary = navFormatLargeTurnDist(dMax(0.0, nav.nextTurnDistanceMeters))
             let action = navManeuverActionLabel(nav.maneuver)
             secondary = nav.nextRoadName == "" ? (nav.instructionText == "" ? action : nav.instructionText) : action + " · " + nav.nextRoadName
+            if approach >= 0.5 && nav.nextRoadName != "" {
+                let distanceAction = primary + " " + action
+                if toDouble(strLen(distanceAction)) * 26.0 * scale <= guide.maxX - textX - pad {
+                    primary = distanceAction
+                }
+                secondary = nav.nextRoadName
+            }
         } else if nav.status == NavigationStatus.rerouting {
             primary = "偏航，重新规划中"
         } else if nav.status == NavigationStatus.arrived {
@@ -277,11 +288,12 @@ func drawRideMapTheme(
             primary = "导航暂不可用"
             secondary = nav.instructionText
         }
-        let room = floorInt((guide.maxX - textX - pad) / (16.0 * scale))
+        let roadTextSize = (16.0 + 6.0 * approach) * scale
+        let room = floorInt((guide.maxX - textX - pad) / roadTextSize)
         canvas.drawText(text: primary, x: textX, y: guide.minY + (secondary == "" ? 34.0 : 23.0) * scale, size: 26.0 * scale, weight: DashFontWeight.heavy, color: guiding ? white : ink, align: DashTextAlign.left)
-        canvas.drawText(text: truncateLabel(secondary, iMax(1, room)), x: textX, y: guide.minY + 49.0 * scale, size: 16.0 * scale, weight: DashFontWeight.semibold, color: guiding ? white : muted, align: DashTextAlign.left)
+        canvas.drawText(text: truncateLabel(secondary, iMax(1, room)), x: textX, y: guide.minY + (49.0 + 8.0 * approach) * scale, size: roadTextSize, weight: DashFontWeight.bold, color: guiding ? white : muted, align: DashTextAlign.left)
         if landmarks != "" {
-            canvas.drawText(text: "指引提及  " + landmarks, x: textX, y: guide.minY + 74.0 * scale, size: 14.0 * scale, weight: DashFontWeight.semibold, color: white, align: DashTextAlign.left)
+            canvas.drawText(text: "指引提及  " + landmarks, x: textX, y: guide.minY + (74.0 + 14.0 * approach) * scale, size: 14.0 * scale, weight: DashFontWeight.semibold, color: white, align: DashTextAlign.left)
         }
     }
 
