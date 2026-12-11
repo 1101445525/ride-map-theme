@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
     paths:
+      - 'ninebot-themes.json'
+      - 'far/**'
+      - 'tools/sync_near.py'
       - 'theme.json'
       - 'RideMapTheme.swift'
       - 'RideMapTheme-*.swift'
@@ -29,6 +32,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 tools/sync_near.py
+          if [[ -n "$(git status --porcelain -- far near)" ]]; then
+            echo '请先运行 python tools/sync_near.py 并提交两个档位的文件。' >&2
+            exit 1
+          fi
           python3 tools/build_registry.py "$RUNNER_TEMP/index.v1.json"
           if git show-ref --verify --quiet refs/remotes/origin/registry-dist; then
             git switch -C registry-dist origin/registry-dist
@@ -46,7 +54,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in main/RideMapTheme.swift main/near/RideMapTheme.swift main/theme.json main/near/theme.json registry-dist/dist/index.v1.json; do
+          for file in main/far/theme.json main/ninebot-themes.json main/RideMapTheme.swift main/near/RideMapTheme.swift main/theme.json main/near/theme.json registry-dist/dist/index.v1.json; do
             ref=${file%%/*}
             path="/gh/$GITHUB_REPOSITORY@$ref/${file#*/}"
             curl -fsSL --retry 3 --max-time 45 "https://purge.jsdelivr.net$path" |
