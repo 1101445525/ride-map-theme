@@ -121,9 +121,16 @@ func drawRideMapTheme(
     // 地图、路线和车标共用同一个锚点。全屏瓦片由 NinebotDash 高德导航提供。
     canvas.fillRect(rect: DashRect(x: 0.0, y: 0.0, width: w, height: h), color: rgba(233.0, 239.0, 228.0))
     let mapHeading = nav.isNorthUp ? 0.0 : nav.mapHeadingDeg
-    var mapScale = scale
+    let guiding = nav.status == NavigationStatus.navigating
+    // 直接根据本段剩余距离取倍率，导航暂停、重算或切换路段时沿用新状态。
+    var turnZoom = 1.0
+    if guiding && nav.hasNextTurnPoint && nav.nextTurnDistanceMeters >= 0.0 {
+        let near = dClamp((140.0 - nav.nextTurnDistanceMeters) / 105.0, 0.0, 1.0)
+        turnZoom += 0.30 * smoothstep(near)
+    }
+    var mapScale = scale * turnZoom
     if nav.hasMapBackdrop {
-        mapScale = dMax(scale, rideMapCoverScale(w: w, h: h, x: riderX, y: riderY, heading: mapHeading, nav: nav))
+        mapScale = dMax(scale, rideMapCoverScale(w: w, h: h, x: riderX, y: riderY, heading: mapHeading, nav: nav)) * turnZoom
         let tileSize = dMax(256.0, nav.mapBackdropTilePx)
         let size = tileSize * dMax(0.35, nav.mapBackdropScale) * mapScale
         canvas.drawImage(
@@ -135,7 +142,6 @@ func drawRideMapTheme(
         )
     }
 
-    let guiding = nav.status == NavigationStatus.navigating
     if guiding || nav.status == NavigationStatus.arrived {
         drawRideMapRoute(canvas: canvas, points: nav.passedPoints, x: riderX, y: riderY, mapScale: mapScale, width: 4.0 * scale, color: rgba(146.0, 154.0, 160.0), showDirection: false)
         drawRideMapRoute(canvas: canvas, points: nav.upcomingPoints, x: riderX, y: riderY, mapScale: mapScale, width: 7.0 * scale, color: accent, showDirection: true)
@@ -179,7 +185,18 @@ func drawRideMapTheme(
     let guideX = mirror ? work.maxX - pad - guideW : work.minX + pad
     let hasGuide = nav.status != NavigationStatus.idle
     if hasGuide {
-        let guide = DashRect(x: guideX, y: work.minY + pad, width: guideW, height: 79.0 * scale)
+        // 指引文字只能说明导航提到了某个地标，不能用转向点冒充设施坐标。
+        var landmarks = ""
+        if guiding {
+            let words = nav.instructionText + " " + nav.nextRoadName
+            if words.contains("红绿灯") || words.contains("信号灯") {
+                landmarks = "红绿灯"
+            }
+            if words.contains("地铁") {
+                landmarks = landmarks == "" ? "地铁" : landmarks + " · 地铁"
+            }
+        }
+        let guide = DashRect(x: guideX, y: work.minY + pad, width: guideW, height: (landmarks == "" ? 79.0 : 104.0) * scale)
         let white = rgba(255.0, 255.0, 255.0)
         let green = rgba(0.0, 98.0, 68.0)
         canvas.drawSolidCard(rect: guide, fill: green, stroke: green, radius: 15.0 * scale)
@@ -187,7 +204,7 @@ func drawRideMapTheme(
         var secondary = nav.destinationName
         var textX = guide.minX + 16.0 * scale
         if guiding {
-            drawNavTurnGlyph(canvas: canvas, cx: guide.minX + 37.0 * scale, cy: guide.midY, scale: 1.65 * scale, maneuver: nav.maneuver, color: white)
+            drawNavTurnGlyph(canvas: canvas, cx: guide.minX + 37.0 * scale, cy: guide.minY + 39.5 * scale, scale: 1.65 * scale, maneuver: nav.maneuver, color: white)
             textX = guide.minX + 72.0 * scale
             primary = navFormatLargeTurnDist(dMax(0.0, nav.nextTurnDistanceMeters))
             let action = navManeuverActionLabel(nav.maneuver)
@@ -203,6 +220,9 @@ func drawRideMapTheme(
         let room = floorInt((guide.maxX - textX - pad) / (17.0 * scale))
         canvas.drawText(text: primary, x: textX, y: guide.minY + (secondary == "" ? 40.0 : 26.0) * scale, size: 27.0 * scale, weight: DashFontWeight.heavy, color: white, align: DashTextAlign.left)
         canvas.drawText(text: truncateLabel(secondary, iMax(1, room)), x: textX, y: guide.minY + 58.0 * scale, size: 17.0 * scale, weight: DashFontWeight.semibold, color: white, align: DashTextAlign.left)
+        if landmarks != "" {
+            canvas.drawText(text: "指引提及  " + landmarks, x: textX, y: guide.minY + 84.0 * scale, size: 15.0 * scale, weight: DashFontWeight.semibold, color: white, align: DashTextAlign.left)
+        }
     }
 
     // 转向与行程分开放置，路线中央始终留给街道。巡航时收起转向卡。
