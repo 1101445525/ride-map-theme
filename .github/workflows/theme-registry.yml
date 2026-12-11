@@ -5,6 +5,7 @@ on:
     paths:
       - 'theme.json'
       - 'RideMapTheme.swift'
+      - 'RideMapTheme-*.swift'
       - 'near/**'
       - 'tools/build_registry.py'
       - '.github/workflows/theme-registry.yml'
@@ -41,3 +42,13 @@ jobs:
             git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish verified theme update index"
             git push origin HEAD:refs/heads/registry-dist
           fi
+      - name: Refresh mutable Git manifests on jsDelivr
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in main/RideMapTheme.swift main/near/RideMapTheme.swift main/theme.json main/near/theme.json registry-dist/dist/index.v1.json; do
+            ref=${file%%/*}
+            path="/gh/$GITHUB_REPOSITORY@$ref/${file#*/}"
+            curl -fsSL --retry 3 --max-time 45 "https://purge.jsdelivr.net$path" |
+              jq -e --arg path "$path" '.status == "finished" and (.paths[$path] | .throttled == true or (.providers.CF == true and .providers.FY == true))'
+          done

@@ -20,6 +20,9 @@ def make_entry(commit, folder, previous):
         return git("show", f"{commit}:{prefix}{path}")
 
     manifest = json.loads(read("theme.json"))
+    expected_entry = "RideMapTheme-" + manifest["version"] + ".swift"
+    if manifest["entryFile"] != expected_entry:
+        raise ValueError(f"Git 热更新入口应为 {expected_entry}")
     install_id = "hot.1101445525." + manifest["id"]
     files = []
     for path in ["theme.json", manifest["entryFile"], *manifest["assets"]]:

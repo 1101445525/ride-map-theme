@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "ride_map",
-  "version": "1.2.6",
+  "version": "1.2.7",
   "minAppVersion": "1.7.0",
   "name": "全屏骑行地图 · 远景",
   "shortTag": "MAP",
@@ -20,7 +20,7 @@
     "navigation",
     "minimal"
   ],
-  "entryFile": "RideMapTheme.swift",
+  "entryFile": "RideMapTheme-1.2.7.swift",
   "entry": "drawRideMapTheme",
   "assets": [],
   "capabilities": {
