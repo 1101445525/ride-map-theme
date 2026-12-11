@@ -116,8 +116,8 @@ func drawRideMapTheme(
     let edge = rgba(209.0, 220.0, 215.0)
     let nav = snapshot.navigation ?? NavigationHUDState()
     let mirror = ctx.screen.floatingAnchor == KeepoutAnchor.topLeft
-    let riderX = work.minX + work.width * (portrait ? 0.50 : (mirror ? 0.48 : 0.52))
-    let riderY = work.minY + work.height * (portrait ? 0.63 : 0.58)
+    var riderX = work.minX + work.width * (portrait ? 0.50 : (mirror ? 0.48 : 0.52))
+    var riderY = work.minY + work.height * (portrait ? 0.63 : 0.58)
 
     // 地图、路线和车标共用同一个锚点。全屏瓦片由 NinebotDash 高德导航提供。
     canvas.fillRect(rect: DashRect(x: 0.0, y: 0.0, width: w, height: h), color: rgba(233.0, 239.0, 228.0))
@@ -130,14 +130,32 @@ func drawRideMapTheme(
         turnZoom += 0.10 * smoothstep(near)
     }
     // 安卓的全屏主题切换栏选择远近档位。只缩放地图投影，保持指引和车速字号。
-    let viewZoom = 1.2 * turnZoom
-    var mapScale = scale * viewZoom
+    let presetZoom = 1.2
+    var mapScale = scale * turnZoom * presetZoom
     if nav.hasMapBackdrop {
         // 瓦片有富余时，远景按原图像素限制基础倍率；旋转后仍要覆盖屏幕四角。
         let tileScale = dMax(0.35, nav.mapBackdropScale)
         let base = dMin(scale, 1.0 / tileScale)
-        mapScale = dMax(base, rideMapCoverScale(w: w, h: h, x: riderX, y: riderY, heading: mapHeading, nav: nav)) * viewZoom
         let tileSize = dMax(256.0, nav.mapBackdropTilePx)
+        var fit = rideMapCoverScale(w: w, h: h, x: riderX, y: riderY, heading: mapHeading, nav: nav)
+        if !portrait && fit > base {
+            // 车标靠近瓦片边界时，少量平移整张地图，比把所有路名放大到铺满四角更清楚。
+            let rad = mapHeading * DASH_PI / 180.0
+            let c = dCos(rad)
+            let s = dSin(rad)
+            let least = dMax(w * dAbs(c) + h * dAbs(s), w * dAbs(s) + h * dAbs(c)) / tileSize
+            let offsetX = w * 0.5 + least * (nav.mapBackdropOffsetX * c + nav.mapBackdropOffsetY * s) - riderX
+            let offsetY = h * 0.5 + least * (nav.mapBackdropOffsetY * c - nav.mapBackdropOffsetX * s) - riderY
+            let limitX = 0.06 * work.width / dMax(1.0, dAbs(offsetX))
+            let limitY = 0.06 * work.height / dMax(1.0, dAbs(offsetY))
+            let needed = (fit - base) / dMax(0.0001, fit - least / tileScale)
+            let move = dClamp(dMin(needed, dMin(limitX, limitY)), 0.0, 1.0)
+            riderX += offsetX * move
+            riderY += offsetY * move
+            fit = rideMapCoverScale(w: w, h: h, x: riderX, y: riderY, heading: mapHeading, nav: nav)
+        }
+        // 横屏已因覆盖范围而放大时，路口倍率只补足目标比例，避免再乘一次。
+        mapScale = (portrait ? dMax(base, fit) * turnZoom : dMax(base * turnZoom, fit)) * presetZoom
         let size = tileSize * tileScale * mapScale
         canvas.drawImage(
             name: "__nav_map_backdrop",
@@ -156,6 +174,18 @@ func drawRideMapTheme(
             let ty = riderY + nav.nextTurnY * mapScale
             canvas.fillCircle(cx: tx, cy: ty, radius: 6.0 * scale, color: accent)
             canvas.fillCircle(cx: tx, cy: ty, radius: 3.2 * scale, color: surface)
+            if nav.nextRoadName != "" && nav.nextRoadName != nav.destinationName {
+                let road = truncateLabel(nav.nextRoadName, 10)
+                let half = (toDouble(strLen(road)) * 8.0 + 4.0) * scale
+                // 给转向点旁的道路名使用原生文字描边，避开仪表卡、车标和屏幕边缘。
+                let labelY = ty - 17.0 * scale
+                if tx - half > work.minX && tx + half < work.maxX && labelY > work.minY + 116.0 * scale && labelY < work.maxY - 80.0 * scale && (dAbs(tx - riderX) > half + 15.0 * scale || dAbs(labelY - riderY) > 24.0 * scale) {
+                    canvas.save()
+                    canvas.clipOutKeepouts()
+                    canvas.drawText(text: road, x: tx, y: labelY, size: 16.0 * scale, weight: DashFontWeight.semibold, color: ink, align: DashTextAlign.center, strokeColor: surface, strokeWidthPercent: -18.0)
+                    canvas.restore()
+                }
+            }
         }
         if nav.hasDestPoint {
             let ex = riderX + nav.destX * mapScale

@@ -11,7 +11,7 @@ for old, new in [
     ("// id: ride_map\n", "// id: ride_map_near\n"),
     (manifest["name"], "全屏骑行地图 · 近景"),
     ('themeKey: "ride_map"', 'themeKey: "ride_map_near"'),
-    ("let viewZoom = 1.0 * turnZoom", "let viewZoom = 1.2 * turnZoom"),
+    ("let presetZoom = 1.0", "let presetZoom = 1.2"),
 ]:
     if source.count(old) != 1:
         raise ValueError(f"远景源码中应恰好有一处 {old!r}")
