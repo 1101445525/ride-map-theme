@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "ride_map",
+  "version": "1.0.0",
+  "minAppVersion": "1.7.0",
+  "name": "全屏骑行地图",
+  "shortTag": "MAP",
+  "subtitle": "浅色全屏地图与左侧骑行仪表",
+  "description": "街道底图铺满仪表，左侧显示车速、转向与剩余里程。支持高德巡航和路线导航。",
+  "author": "Ride Map",
+  "license": "GPL-3.0-only",
+  "appearance": "light",
+  "brands": [
+    "all"
+  ],
+  "screens": [
+    "all"
+  ],
+  "tags": [
+    "navigation",
+    "minimal"
+  ],
+  "entryFile": "RideMapTheme.swift",
+  "entry": "drawRideMapTheme",
+  "assets": [],
+  "capabilities": {
+    "reactive": true,
+    "navigation": true,
+    "mapBackdrop": true,
+    "fullScreenMap": true
+  }
+}
