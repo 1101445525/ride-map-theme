@@ -5,7 +5,7 @@
     {
       "schemaVersion": 1,
       "id": "ride_map",
-      "version": "1.2.4",
+      "version": "1.2.5",
       "minAppVersion": "1.7.0",
       "name": "全屏骑行地图 · 远景",
       "shortTag": "MAP",
@@ -37,25 +37,25 @@
       "repo": "https://github.com/1101445525/ride-map-theme",
       "ref": "main",
       "subpath": "",
-      "commitSha": "33e3c3ee492eb577d49b997a4ac8a1311df367fc",
-      "packageSizeBytes": 18290,
+      "commitSha": "d4207780e27b5782448b01ba91e0489c75464a76",
+      "packageSizeBytes": 18608,
       "files": [
         {
           "path": "theme.json",
           "size": 763,
-          "sha256": "5665b37f5f82cdb603bef4dee7df221e2adcdb984993b211132bb0b71839f1b5"
+          "sha256": "e4b55e0366ceff1d4fc87d94d28c69bca17f55b21557176711ea10d53b138297"
         },
         {
           "path": "RideMapTheme.swift",
-          "size": 17527,
-          "sha256": "32fe9d1b2732c546d7cff2ea6ec08034ad4fc75afd7481159124a5237bcfdf37"
+          "size": 17845,
+          "sha256": "e2c3235a73fc26187b0802335ab709a1486d3c9330389b8df637f66adc71c176"
         }
       ]
     },
     {
       "schemaVersion": 1,
       "id": "ride_map_near",
-      "version": "1.2.4",
+      "version": "1.2.5",
       "minAppVersion": "1.7.0",
       "name": "全屏骑行地图 · 近景",
       "shortTag": "MAP",
@@ -87,18 +87,18 @@
       "repo": "https://github.com/1101445525/ride-map-theme",
       "ref": "main",
       "subpath": "near",
-      "commitSha": "33e3c3ee492eb577d49b997a4ac8a1311df367fc",
-      "packageSizeBytes": 18305,
+      "commitSha": "d4207780e27b5782448b01ba91e0489c75464a76",
+      "packageSizeBytes": 18623,
       "files": [
         {
           "path": "theme.json",
           "size": 768,
-          "sha256": "6997de5d1899930bc704da9d5dd865200c5b0bb95c9c8a8615111100f23ec33d"
+          "sha256": "47ab74fb4b27df0b84034cc487412b495fd5129deb843cbd03914ea4819022df"
         },
         {
           "path": "RideMapTheme.swift",
-          "size": 17537,
-          "sha256": "a64844dd7903c6740ebfb03ee97dcfa6022f784edb19020147a9ad3f82d1e9bd"
+          "size": 17855,
+          "sha256": "0f6ae971cd5aacbefdbd08cf630bb0bb68678aa43c1b51a9e2cd4ab8730e7829"
         }
       ]
     }
