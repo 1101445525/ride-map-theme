@@ -1,0 +1,43 @@
+name: Publish theme update index
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'theme.json'
+      - 'RideMapTheme.swift'
+      - 'near/**'
+      - 'tools/build_registry.py'
+      - '.github/workflows/theme-registry.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: publish-theme-index
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Pin theme files and publish the index
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/build_registry.py "$RUNNER_TEMP/index.v1.json"
+          if git show-ref --verify --quiet refs/remotes/origin/registry-dist; then
+            git switch -C registry-dist origin/registry-dist
+          else
+            git switch -c registry-dist
+          fi
+          mkdir -p dist
+          cp "$RUNNER_TEMP/index.v1.json" dist/index.v1.json
+          git add dist/index.v1.json
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish verified theme update index"
+            git push origin HEAD:refs/heads/registry-dist
+          fi

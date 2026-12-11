@@ -146,8 +146,10 @@ func drawRideMapTheme(
             let least = dMax(w * dAbs(c) + h * dAbs(s), w * dAbs(s) + h * dAbs(c)) / tileSize
             let offsetX = w * 0.5 + least * (nav.mapBackdropOffsetX * c + nav.mapBackdropOffsetY * s) - riderX
             let offsetY = h * 0.5 + least * (nav.mapBackdropOffsetY * c - nav.mapBackdropOffsetX * s) - riderY
-            let limitX = 0.06 * work.width / dMax(1.0, dAbs(offsetX))
-            let limitY = 0.06 * work.height / dMax(1.0, dAbs(offsetY))
+            // 只在需要明显放大瓦片时多借一点屏幕空间，保证车标仍在中央区域。
+            let room = 0.06 + 0.06 * dClamp(fit / base - 1.0, 0.0, 1.0)
+            let limitX = room * work.width / dMax(1.0, dAbs(offsetX))
+            let limitY = room * work.height / dMax(1.0, dAbs(offsetY))
             let needed = (fit - base) / dMax(0.0001, fit - least / tileScale)
             let move = dClamp(dMin(needed, dMin(limitX, limitY)), 0.0, 1.0)
             riderX += offsetX * move
@@ -156,6 +158,18 @@ func drawRideMapTheme(
         }
         // 横屏已因覆盖范围而放大时，路口倍率只补足目标比例，避免再乘一次。
         mapScale = (portrait ? dMax(base, fit) * turnZoom : dMax(base * turnZoom, fit)) * presetZoom
+        // 北向上时，接近一比一且瓦片够大，就将底图按原像素对齐，避免对细字再次插值。
+        if !portrait && mapHeading == 0.0 && fit * tileScale < 1.0 && dAbs(mapScale * tileScale - 1.0) < 0.05 {
+            let left = riderX - tileSize * 0.5 - nav.mapBackdropOffsetX
+            let top = riderY - tileSize * 0.5 - nav.mapBackdropOffsetY
+            let snappedLeft = toDouble(roundInt(left))
+            let snappedTop = toDouble(roundInt(top))
+            if snappedLeft <= 0.0 && snappedTop <= 0.0 && snappedLeft + tileSize >= w && snappedTop + tileSize >= h {
+                riderX += snappedLeft - left
+                riderY += snappedTop - top
+                mapScale = 1.0 / tileScale
+            }
+        }
         let size = tileSize * tileScale * mapScale
         canvas.drawImage(
             name: "__nav_map_backdrop",
@@ -176,13 +190,13 @@ func drawRideMapTheme(
             canvas.fillCircle(cx: tx, cy: ty, radius: 3.2 * scale, color: surface)
             if nav.nextRoadName != "" && nav.nextRoadName != nav.destinationName {
                 let road = truncateLabel(nav.nextRoadName, 10)
-                let half = (toDouble(strLen(road)) * 8.0 + 4.0) * scale
+                let half = (toDouble(strLen(road)) * 9.0 + 4.0) * scale
                 // 给转向点旁的道路名使用原生文字描边，避开仪表卡、车标和屏幕边缘。
                 let labelY = ty - 17.0 * scale
                 if tx - half > work.minX && tx + half < work.maxX && labelY > work.minY + 116.0 * scale && labelY < work.maxY - 80.0 * scale && (dAbs(tx - riderX) > half + 15.0 * scale || dAbs(labelY - riderY) > 24.0 * scale) {
                     canvas.save()
                     canvas.clipOutKeepouts()
-                    canvas.drawText(text: road, x: tx, y: labelY, size: 16.0 * scale, weight: DashFontWeight.semibold, color: ink, align: DashTextAlign.center, strokeColor: surface, strokeWidthPercent: -18.0)
+                    canvas.drawText(text: road, x: tx, y: labelY, size: 18.0 * scale, weight: DashFontWeight.bold, color: ink, align: DashTextAlign.center, strokeColor: surface, strokeWidthPercent: -16.0)
                     canvas.restore()
                 }
             }
@@ -216,8 +230,14 @@ func drawRideMapTheme(
     canvas.save()
     canvas.clipOutKeepouts()
     let pad = 12.0 * scale
-    let guideW = dMin(work.width - 2.0 * pad, 278.0 * scale)
-    let guideX = mirror ? work.maxX - pad - guideW : work.minX + pad
+    let keepout = ctx.screen.floatingKeepout ?? DashRect(x: 0.0, y: 0.0, width: 0.0, height: 0.0)
+    let speedY = mirror ? dMax(work.minY, keepout.maxY) + pad : work.minY + pad
+    let speed = DashRect(x: work.minX + pad, y: speedY, width: 73.0 * scale, height: 64.0 * scale)
+    canvas.drawSolidCard(rect: speed, fill: surface, stroke: edge, radius: 13.0 * scale)
+    canvas.drawText(text: dashboardSpeedText(snapshot), x: speed.midX, y: speed.minY + 24.0 * scale, size: 34.0 * scale, weight: DashFontWeight.heavy, color: ink, align: DashTextAlign.center, monoDigits: true)
+    canvas.drawText(text: "km/h", x: speed.midX, y: speed.minY + 49.0 * scale, size: 13.0 * scale, weight: DashFontWeight.semibold, color: muted, align: DashTextAlign.center)
+    let guideW = dMin(work.maxX - speed.maxX - 2.0 * pad, 278.0 * scale)
+    let guideX = mirror ? work.maxX - pad - guideW : speed.maxX + pad
     let hasGuide = nav.status != NavigationStatus.idle
     if hasGuide {
         // 指引文字只能说明导航提到了某个地标，不能用转向点冒充设施坐标。
@@ -264,16 +284,11 @@ func drawRideMapTheme(
 
     // 转向与行程分开放置，路线中央始终留给街道。巡航时收起转向卡。
     let bottomMirror = ctx.screen.floatingAnchor == KeepoutAnchor.bottomLeft
-    let tripW = dMin(work.width - 2.0 * pad, 250.0 * scale)
+    let tripW = dMin(work.width - 2.0 * pad, 186.0 * scale)
     let tripX = bottomMirror ? work.maxX - pad - tripW : work.minX + pad
     let trip = DashRect(x: tripX, y: work.maxY - pad - 55.0 * scale, width: tripW, height: 55.0 * scale)
     canvas.drawSolidCard(rect: trip, fill: surface, stroke: edge, radius: 13.0 * scale)
-    let speedX = trip.minX + 34.0 * scale
-    canvas.drawText(text: dashboardSpeedText(snapshot), x: speedX, y: trip.minY + 19.0 * scale, size: 27.0 * scale, weight: DashFontWeight.heavy, color: ink, align: DashTextAlign.center, monoDigits: true)
-    canvas.drawText(text: "km/h", x: speedX, y: trip.minY + 42.0 * scale, size: 12.0 * scale, weight: DashFontWeight.semibold, color: muted, align: DashTextAlign.center)
-    let divX = trip.minX + 68.0 * scale
-    canvas.drawLine(x1: divX, y1: trip.minY + pad, x2: divX, y2: trip.maxY - pad, color: rgba(214.0, 224.0, 219.0), width: scale)
-    let labelX = divX + pad
+    let labelX = trip.minX + pad
     var total = "本次 " + fmt1(snapshot.displayedTripDistanceKm) + " km"
     var detail = nav.isNorthUp ? "北向朝上" : "车头朝上"
     if guiding {
