@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "registryRepo": "https://github.com/1101445525/ride-map-theme",
+  "themes": [
+    {
+      "schemaVersion": 1,
+      "id": "ride_map",
+      "version": "1.2.4",
+      "minAppVersion": "1.7.0",
+      "name": "全屏骑行地图 · 远景",
+      "shortTag": "MAP",
+      "subtitle": "全屏街道地图、路口指引与行程摘要",
+      "description": "按屏幕与航向适配高德街道底图，突出下一路口、道路名称、行进方向、剩余距离与预计用时。",
+      "author": "Ride Map",
+      "license": "GPL-3.0-only",
+      "appearance": "light",
+      "brands": [
+        "all"
+      ],
+      "screens": [
+        "all"
+      ],
+      "tags": [
+        "navigation",
+        "minimal"
+      ],
+      "entryFile": "RideMapTheme.swift",
+      "entry": "drawRideMapTheme",
+      "assets": [],
+      "capabilities": {
+        "reactive": true,
+        "navigation": true,
+        "mapBackdrop": true,
+        "fullScreenMap": true
+      },
+      "installId": "hot.1101445525.ride_map",
+      "repo": "https://github.com/1101445525/ride-map-theme",
+      "ref": "main",
+      "subpath": "",
+      "commitSha": "33e3c3ee492eb577d49b997a4ac8a1311df367fc",
+      "packageSizeBytes": 18290,
+      "files": [
+        {
+          "path": "theme.json",
+          "size": 763,
+          "sha256": "5665b37f5f82cdb603bef4dee7df221e2adcdb984993b211132bb0b71839f1b5"
+        },
+        {
+          "path": "RideMapTheme.swift",
+          "size": 17527,
+          "sha256": "32fe9d1b2732c546d7cff2ea6ec08034ad4fc75afd7481159124a5237bcfdf37"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ride_map_near",
+      "version": "1.2.4",
+      "minAppVersion": "1.7.0",
+      "name": "全屏骑行地图 · 近景",
+      "shortTag": "MAP",
+      "subtitle": "全屏街道地图、路口指引与行程摘要",
+      "description": "按屏幕与航向适配高德街道底图，突出下一路口、道路名称、行进方向、剩余距离与预计用时。",
+      "author": "Ride Map",
+      "license": "GPL-3.0-only",
+      "appearance": "light",
+      "brands": [
+        "all"
+      ],
+      "screens": [
+        "all"
+      ],
+      "tags": [
+        "navigation",
+        "minimal"
+      ],
+      "entryFile": "RideMapTheme.swift",
+      "entry": "drawRideMapTheme",
+      "assets": [],
+      "capabilities": {
+        "reactive": true,
+        "navigation": true,
+        "mapBackdrop": true,
+        "fullScreenMap": true
+      },
+      "installId": "hot.1101445525.ride_map_near",
+      "repo": "https://github.com/1101445525/ride-map-theme",
+      "ref": "main",
+      "subpath": "near",
+      "commitSha": "33e3c3ee492eb577d49b997a4ac8a1311df367fc",
+      "packageSizeBytes": 18305,
+      "files": [
+        {
+          "path": "theme.json",
+          "size": 768,
+          "sha256": "6997de5d1899930bc704da9d5dd865200c5b0bb95c9c8a8615111100f23ec33d"
+        },
+        {
+          "path": "RideMapTheme.swift",
+          "size": 17537,
+          "sha256": "a64844dd7903c6740ebfb03ee97dcfa6022f784edb19020147a9ad3f82d1e9bd"
+        }
+      ]
+    }
+  ]
+}
