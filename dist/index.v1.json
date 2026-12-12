@@ -4,58 +4,8 @@
   "themes": [
     {
       "schemaVersion": 1,
-      "id": "ride_map",
-      "version": "1.2.8",
-      "minAppVersion": "1.7.0",
-      "name": "全屏骑行地图 · 远景",
-      "shortTag": "MAP",
-      "subtitle": "全屏街道地图、路口指引与行程摘要",
-      "description": "按屏幕与航向适配高德街道底图，突出下一路口、道路名称、行进方向、剩余距离与预计用时。",
-      "author": "Ride Map",
-      "license": "GPL-3.0-only",
-      "appearance": "light",
-      "brands": [
-        "all"
-      ],
-      "screens": [
-        "all"
-      ],
-      "tags": [
-        "navigation",
-        "minimal"
-      ],
-      "entryFile": "RideMapTheme-1.2.8.swift",
-      "entry": "drawRideMapTheme",
-      "assets": [],
-      "capabilities": {
-        "reactive": true,
-        "navigation": true,
-        "mapBackdrop": true,
-        "fullScreenMap": true
-      },
-      "installId": "hot.1101445525.ride_map",
-      "repo": "https://github.com/1101445525/ride-map-theme",
-      "ref": "main",
-      "subpath": "",
-      "commitSha": "4c179f491a98384750bd471be7c9727d7ea23dd3",
-      "packageSizeBytes": 23232,
-      "files": [
-        {
-          "path": "theme.json",
-          "size": 769,
-          "sha256": "08971f65d539190cc84bf6a04a54bf767032c87fe17134a22e0da7802605f0ab"
-        },
-        {
-          "path": "RideMapTheme-1.2.8.swift",
-          "size": 22463,
-          "sha256": "fcb65612bebe08b759fce8f8ec8b5bf10d19ec53bdcfb21f41063e5b2d547b91"
-        }
-      ]
-    },
-    {
-      "schemaVersion": 1,
       "id": "ride_map_near",
-      "version": "1.2.8",
+      "version": "1.2.9",
       "minAppVersion": "1.7.0",
       "name": "全屏骑行地图 · 近景",
       "shortTag": "MAP",
@@ -74,7 +24,7 @@
         "navigation",
         "minimal"
       ],
-      "entryFile": "RideMapTheme-1.2.8.swift",
+      "entryFile": "RideMapTheme-1.2.9.swift",
       "entry": "drawRideMapTheme",
       "assets": [],
       "capabilities": {
@@ -87,18 +37,18 @@
       "repo": "https://github.com/1101445525/ride-map-theme",
       "ref": "main",
       "subpath": "near",
-      "commitSha": "4c179f491a98384750bd471be7c9727d7ea23dd3",
-      "packageSizeBytes": 23247,
+      "commitSha": "099c96277f712051d11652b33ba190c442607d98",
+      "packageSizeBytes": 23621,
       "files": [
         {
           "path": "theme.json",
           "size": 774,
-          "sha256": "f962a0a2a335e99141d00169e35c12a63f26d6ef4be66aa8f0b1ec6b91d83cab"
+          "sha256": "e0fe48c3ffb2102402e351cdee7582d3a215cf386e5d695e470f330858b291db"
         },
         {
-          "path": "RideMapTheme-1.2.8.swift",
-          "size": 22473,
-          "sha256": "89a97d2c614bd4f6a94d6109a3d92fd9c3203d016eadc373cfa525b04793b836"
+          "path": "RideMapTheme-1.2.9.swift",
+          "size": 22847,
+          "sha256": "e27211faff9ceaa2355ed4583aea3ba027a68b1ca6e7ddba712d7dcf0fbf5b19"
         }
       ]
     }
