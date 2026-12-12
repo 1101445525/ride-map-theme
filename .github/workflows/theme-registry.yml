@@ -55,26 +55,32 @@ jobs:
         run: |
           set -euo pipefail
           files=(main/ninebot-themes.json main/theme.json main/near/theme.json main/far/theme.json registry-dist/dist/index.v1.json)
-          for file in "${files[@]}"; do
-            ref=${file%%/*}
-            path="/gh/$GITHUB_REPOSITORY@$ref/${file#*/}"
-            curl -fsSL --retry 2 --max-time 30 "https://purge.jsdelivr.net$path" || echo "::warning::Purge failed for $file"
-          done
-          # Android checks via GitHub but may install from any of these CDN domains.
-          for delay in 5 20 45; do
+          # GitHub 的分支地址可能仍缓存旧版。先等源文件更新，防止加速节点回源时再次缓存旧清单。
+          pending=("${files[@]}")
+          for delay in 0 30 90 210 300; do
             sleep "$delay"
-            stale=0
-            for file in "${files[@]}"; do
+            retry=()
+            for file in "${pending[@]}"; do
               ref=${file%%/*}
               git show "$ref:${file#*/}" > "$RUNNER_TEMP/expected.json"
+              if ! curl -fsSL --max-time 10 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$file" | cmp -s "$RUNNER_TEMP/expected.json" -; then
+                echo "::warning::Waiting for GitHub to serve $file"
+                retry+=("$file")
+                continue
+              fi
+              path="/gh/$GITHUB_REPOSITORY@$ref/${file#*/}"
+              curl -fsSL --retry 2 --max-time 30 "https://purge.jsdelivr.net$path" || echo "::warning::Purge failed for $file"
+              sleep 3
               for node in cdn fastly testingcf; do
-                url="https://$node.jsdelivr.net/gh/$GITHUB_REPOSITORY@$ref/${file#*/}"
+                url="https://$node.jsdelivr.net$path"
                 if ! curl -fsSL --max-time 10 "$url" | cmp -s "$RUNNER_TEMP/expected.json" -; then
                   echo "::warning::Stale or unavailable manifest $url"
-                  stale=1
+                  retry+=("$file")
+                  break
                 fi
               done
             done
-            if [[ "$stale" == 0 ]]; then exit 0; fi
+            if [[ ${#retry[@]} == 0 ]]; then exit 0; fi
+            pending=("${retry[@]}")
           done
           exit 1
