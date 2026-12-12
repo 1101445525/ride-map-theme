@@ -34,7 +34,7 @@ jobs:
           set -euo pipefail
           python3 tools/sync_near.py
           if [[ -n "$(git status --porcelain -- far near)" ]]; then
-            echo '请先运行 python tools/sync_near.py 并提交两个档位的文件。' >&2
+            echo '请运行 python tools/sync_near.py 并提交通用近景及兼容目录的文件。' >&2
             exit 1
           fi
           python3 tools/build_registry.py "$RUNNER_TEMP/index.v1.json"

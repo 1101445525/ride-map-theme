@@ -48,7 +48,7 @@ if __name__ == "__main__":
         previous = {item["installId"]: item for item in index["themes"]}
 
     commit = git("rev-parse", "HEAD").decode().strip()
-    entries = [make_entry(commit, folder, previous) for folder in ("", "near")]
+    entries = [make_entry(commit, "near", previous)]
     index = {"schemaVersion": 1, "registryRepo": REPO, "themes": entries}
     Path(sys.argv[1]).write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n",
                                  encoding="utf-8", newline="\n")
