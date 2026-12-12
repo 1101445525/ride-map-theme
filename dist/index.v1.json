@@ -5,7 +5,7 @@
     {
       "schemaVersion": 1,
       "id": "ride_map_near",
-      "version": "1.2.13",
+      "version": "1.2.14",
       "minAppVersion": "1.7.0",
       "name": "全屏骑行地图 · 近景",
       "shortTag": "MAP",
@@ -24,7 +24,7 @@
         "navigation",
         "minimal"
       ],
-      "entryFile": "RideMapTheme-1.2.13.swift",
+      "entryFile": "RideMapTheme-1.2.14.swift",
       "entry": "drawRideMapTheme",
       "assets": [],
       "capabilities": {
@@ -37,18 +37,18 @@
       "repo": "https://github.com/1101445525/ride-map-theme",
       "ref": "main",
       "subpath": "near",
-      "commitSha": "edb66edbeb67bb2bd0709d91a550de6e54476177",
-      "packageSizeBytes": 27779,
+      "commitSha": "c996f205d326a4eb08af300fdcd84f076b36c3f7",
+      "packageSizeBytes": 25605,
       "files": [
         {
           "path": "theme.json",
           "size": 776,
-          "sha256": "7c5a3617c1dbfa0a936bfdfec87b7ecbdd4addb2f8d9238233623824a4ac852c"
+          "sha256": "a6dade75d17dee02b0b9759be639179dd1225e106361c4f8f439baf6b12b8130"
         },
         {
-          "path": "RideMapTheme-1.2.13.swift",
-          "size": 27003,
-          "sha256": "a9e5dc4b58f80f4c5b2517999f271d3a59cacb795b6ebdafa152bab8b7c81367"
+          "path": "RideMapTheme-1.2.14.swift",
+          "size": 24829,
+          "sha256": "2a10c520221f7230c4035fe4b545f628ddfb138ac37f78e3f0f66754954ffd83"
         }
       ]
     }
