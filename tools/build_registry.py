@@ -48,6 +48,9 @@ if __name__ == "__main__":
         previous = {item["installId"]: item for item in index["themes"]}
 
     commit = git("rev-parse", "HEAD").decode().strip()
+    # 安卓检查旧版根安装的版本时读取根清单，更新时却会先解析合集。两次必须使用同一安装 ID。
+    if json.loads(git("show", f"{commit}:ninebot-themes.json"))["themes"]:
+        raise ValueError("请保留根路径直接安装，避免旧版更新到另一个主题 ID")
     entries = [make_entry(commit, "near", previous)]
     index = {"schemaVersion": 1, "registryRepo": REPO, "themes": entries}
     Path(sys.argv[1]).write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n",
