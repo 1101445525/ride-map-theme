@@ -10,6 +10,7 @@ on:
       - 'RideMapTheme.swift'
       - 'RideMapTheme-*.swift'
       - 'near/**'
+      - 'android/**'
       - 'tools/build_registry.py'
       - '.github/workflows/theme-registry.yml'
   workflow_dispatch:
@@ -33,7 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/sync_near.py
-          if [[ -n "$(git status --porcelain -- far near)" ]]; then
+          if [[ -n "$(git status --porcelain -- far near android)" ]]; then
             echo '请运行 python tools/sync_near.py 并提交通用近景及兼容目录的文件。' >&2
             exit 1
           fi
@@ -54,7 +55,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          pending=(main/ninebot-themes.json main/theme.json main/near/theme.json main/far/theme.json registry-dist/dist/index.v1.json)
+          pending=(main/android/theme.json main/ninebot-themes.json main/theme.json main/near/theme.json main/far/theme.json registry-dist/dist/index.v1.json)
           cooldown=0
           # GitHub 的分支地址可能仍缓存旧版。先等源文件更新，防止加速节点回源时再次缓存旧清单。
           for delay in 0 30 90 210 300; do

@@ -24,3 +24,9 @@ for old, new in [
 manifest.update(id="ride_map_near", name="全屏骑行地图 · 近景")
 (near / manifest["entryFile"]).write_text(source, encoding="utf-8", newline="\n")
 (near / "theme.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+# 安卓 Git 导入固定使用这个子目录，沿用近景安装 ID。保留各版入口供下次更新时校验。
+for name in ["theme.json", manifest["entryFile"], *manifest["assets"]]:
+    target = root / "android" / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    copyfile(near / name, target)
