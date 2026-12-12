@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "id": "ride_map_near",
-  "version": "1.2.18",
+  "version": "1.2.19",
   "minAppVersion": "1.7.0",
   "name": "全屏骑行地图 · 近景",
   "shortTag": "MAP",
   "subtitle": "全屏街道地图、路口指引与行程摘要",
-  "description": "全天使用日间配色，底图、路线、车标和导航卡片不再随时间变暗。",
+  "description": "平滑首次加载底图时的缩放，修复定位恢复时的旧指引、矛盾的出口高亮和旋转时跳动的下一弯距离。",
   "author": "Ride Map",
   "license": "GPL-3.0-only",
   "appearance": "light",
@@ -20,7 +20,7 @@
     "navigation",
     "minimal"
   ],
-  "entryFile": "RideMapTheme-1.2.18.swift",
+  "entryFile": "RideMapTheme-1.2.19.swift",
   "entry": "drawRideMapTheme",
   "assets": [],
   "capabilities": {
