@@ -19,7 +19,8 @@ permissions:
   contents: write
 concurrency:
   group: publish-theme-index
-  cancel-in-progress: false
+  # 新版包含最新索引，旧版等待加速节点刷新时不应阻塞下一次发布。
+  cancel-in-progress: true
 
 jobs:
   publish:
