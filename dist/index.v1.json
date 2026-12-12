@@ -5,12 +5,12 @@
     {
       "schemaVersion": 1,
       "id": "ride_map_near",
-      "version": "1.2.15",
+      "version": "1.2.16",
       "minAppVersion": "1.7.0",
       "name": "全屏骑行地图 · 近景",
       "shortTag": "MAP",
       "subtitle": "全屏街道地图、路口指引与行程摘要",
-      "description": "随车速调整视野，临近路口放大出口，预告连续弯道，夜间自动降低底图亮度。",
+      "description": "稳定换图与弱网时的路线比例，优化连续路口提示，定位中断或偏航时暂停转向指引。",
       "author": "Ride Map",
       "license": "GPL-3.0-only",
       "appearance": "light",
@@ -24,7 +24,7 @@
         "navigation",
         "minimal"
       ],
-      "entryFile": "RideMapTheme-1.2.15.swift",
+      "entryFile": "RideMapTheme-1.2.16.swift",
       "entry": "drawRideMapTheme",
       "assets": [],
       "capabilities": {
@@ -37,18 +37,18 @@
       "repo": "https://github.com/1101445525/ride-map-theme",
       "ref": "main",
       "subpath": "near",
-      "commitSha": "4dca5973d5777bd79fe6980f1ed1a78df98708aa",
-      "packageSizeBytes": 32993,
+      "commitSha": "804b7be4db686307bb4c15f0ece9dc8a6297da0f",
+      "packageSizeBytes": 35170,
       "files": [
         {
           "path": "theme.json",
-          "size": 755,
-          "sha256": "d5810a3f08044500be3a495ef4030e3fd7c42fa3c83f50af401194328f2830d3"
+          "size": 764,
+          "sha256": "1b338581b1df0206f95b3d8f76c6af8ca4808b727751c13df01c023c3d564011"
         },
         {
-          "path": "RideMapTheme-1.2.15.swift",
-          "size": 32238,
-          "sha256": "7e3810f63d6fb497e466f48988c8570e807b4fb3ab381ab8c22828e47e970d9a"
+          "path": "RideMapTheme-1.2.16.swift",
+          "size": 34406,
+          "sha256": "50763b393d5c7722f47bf0790c6cc85cec78941320caa7b2ea88c5582684fbf5"
         }
       ]
     }
