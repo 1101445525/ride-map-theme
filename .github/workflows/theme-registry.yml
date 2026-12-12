@@ -54,11 +54,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(main/ninebot-themes.json main/theme.json main/near/theme.json main/far/theme.json registry-dist/dist/index.v1.json)
+          pending=(main/ninebot-themes.json main/theme.json main/near/theme.json main/far/theme.json registry-dist/dist/index.v1.json)
+          cooldown=0
           # GitHub 的分支地址可能仍缓存旧版。先等源文件更新，防止加速节点回源时再次缓存旧清单。
-          pending=("${files[@]}")
           for delay in 0 30 90 210 300; do
+            if (( cooldown > delay )); then delay=$cooldown; fi
             sleep "$delay"
+            cooldown=0
             retry=()
             for file in "${pending[@]}"; do
               ref=${file%%/*}
@@ -69,12 +71,18 @@ jobs:
                 continue
               fi
               path="/gh/$GITHUB_REPOSITORY@$ref/${file#*/}"
-              curl -fsSL --retry 2 --max-time 30 "https://purge.jsdelivr.net$path" || echo "::warning::Purge failed for $file"
+              result=$(curl -fsSL --retry 2 --max-time 30 "https://purge.jsdelivr.net$path") || result='{}'
               sleep 3
               for node in cdn fastly testingcf; do
                 url="https://$node.jsdelivr.net$path"
                 if ! curl -fsSL --max-time 10 "$url" | cmp -s "$RUNNER_TEMP/expected.json" -; then
                   echo "::warning::Stale or unavailable manifest $url"
+                  # 缓存仍旧且刷新被限流时，遵循服务端给出的冷却时间。
+                  reset=$(jq -r --arg path "$path" '.paths[$path].throttlingReset // 0' <<< "$result")
+                  if [[ "$reset" =~ ^[0-9]+$ ]] && (( reset > cooldown && reset <= 3600 )); then
+                    cooldown=$((reset + 5))
+                    echo "Retrying stale manifests in $cooldown seconds"
+                  fi
                   retry+=("$file")
                   break
                 fi
